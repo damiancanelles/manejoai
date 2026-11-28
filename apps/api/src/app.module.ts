@@ -25,6 +25,7 @@ import { PlatformModule } from './platform/platform.module';
 import { BillingModule } from './billing/billing.module';
 import { AssistantModule } from './assistant/assistant.module';
 import { MonitoringModule } from './monitoring/monitoring.module';
+import { InboundMailModule } from './inbound-mail/inbound-mail.module';
 
 @Module({
   imports: [
@@ -56,6 +57,7 @@ import { MonitoringModule } from './monitoring/monitoring.module';
     PlatformModule,
     BillingModule,
     AssistantModule,
+    InboundMailModule,
   ],
 })
 export class AppModule {}

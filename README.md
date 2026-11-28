@@ -66,6 +66,14 @@ API); set `MAIL_DRIVER=resend` and `RESEND_API_KEY` in `.env` to switch it on.
 If you'd rather use Postmark, SendGrid, or something else, that's the only
 file that needs to change.
 
+## Support inbox (support@manejoai.cloud)
+
+There's no mailbox behind support@. Resend receives it and calls
+`POST /api/inbound-mail/resend`, which forwards each message (body and
+attachments) to `SUPPORT_FORWARD_TO` with Reply-To set to the customer, so
+replying from that inbox answers them. Setup steps and env vars are in
+`apps/api/.env.example` under "Support inbox forwarding".
+
 ## Known gaps / next steps
 
 This is a starting scaffold, not the finished app - built without the ability

@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth, isLoggedIn, isSuperAdmin } from '../context/AuthContext';
-import { useT } from '../i18n';
+import { useI18n } from '../i18n';
 import LogoMark from '../components/LogoMark';
 import LangToggle from '../components/LangToggle';
 
@@ -10,7 +10,7 @@ const inputClass =
 
 export default function Register() {
   const { register } = useAuth();
-  const t = useT();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
 
   const [businessName, setBusinessName] = useState('');
@@ -55,6 +55,7 @@ export default function Register() {
         email,
         password,
         acceptTerms,
+        lang,
       });
       navigate('/dashboard');
     } catch (err: any) {

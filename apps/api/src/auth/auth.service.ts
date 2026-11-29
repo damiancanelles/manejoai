@@ -128,7 +128,7 @@ export class AuthService {
       include: { business: true },
     });
 
-    await this.sendVerificationEmail(user.id, user.email, user.name);
+    await this.sendVerificationEmail(user.id, user.email, user.name, dto.lang ?? 'en');
 
     return this.issueSession(user);
   }
@@ -138,11 +138,7 @@ export class AuthService {
   private static readonly EMAIL_VERIFY_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
   private static readonly EMAIL_VERIFY_COOLDOWN_MS = 60 * 1000;
 
-  // Every outbound system email is English only - deliberately not
-  // localized (see the removed `es` branches this replaced), so a non-US
-  // recipient's mail client/spam filter sees one consistent language rather
-  // than guessing from whatever the web UI happened to be showing.
-  private async sendVerificationEmail(userId: string, email: string, name: string): Promise<void> {
+  private async sendVerificationEmail(userId: string, email: string, name: string, lang: 'en' | 'es'): Promise<void> {
     const token = await issueAccountToken(this.prisma, userId, AccountTokenType.EMAIL_VERIFY, {
       ttlMs: AuthService.EMAIL_VERIFY_TTL_MS,
       cooldownMs: 0, // always send the first one, at sign-up
@@ -151,8 +147,14 @@ export class AuthService {
 
     const frontendUrl = (this.config.get<string>('FRONTEND_URL') || 'http://localhost:5173').replace(/\/$/, '');
     const link = `${frontendUrl}/confirm-account?token=${token}`;
-    const subject = 'Verify your manejoai email';
-    const html = `<p>Hi ${escapeHtml(name)},</p>
+    const es = lang === 'es';
+    const subject = es ? 'Verifica tu correo de manejoai' : 'Verify your manejoai email';
+    const html = es
+      ? `<p>Hola ${escapeHtml(name)},</p>
+<p>Gracias por crear una cuenta en manejoai. Confirma tu correo para empezar a usar la aplicación.</p>
+<p><a href="${link}">Verificar mi correo</a></p>
+<p>El enlace funciona una sola vez y vence en 24 horas.</p>`
+      : `<p>Hi ${escapeHtml(name)},</p>
 <p>Thanks for creating a manejoai account. Confirm your email to start using the app.</p>
 <p><a href="${link}">Verify my email</a></p>
 <p>The link works once and expires in 24 hours.</p>`;
@@ -165,7 +167,7 @@ export class AuthService {
    * email" screen (POST /auth/resend-verification, JwtAuthGuard only - no
    * EmailVerifiedGuard, obviously). Same cooldown shape as password reset.
    */
-  async resendVerification(userId: string): Promise<void> {
+  async resendVerification(userId: string, lang: 'en' | 'es'): Promise<void> {
     const user = await this.usersService.findById(userId);
     if (!user) return;
     if (user.emailVerifiedAt) {
@@ -179,10 +181,15 @@ export class AuthService {
 
     const frontendUrl = (this.config.get<string>('FRONTEND_URL') || 'http://localhost:5173').replace(/\/$/, '');
     const link = `${frontendUrl}/confirm-account?token=${token}`;
+    const es = lang === 'es';
     await this.mail.send({
       to: user.email,
-      subject: 'Verify your manejoai email',
-      html: `<p>Hi ${escapeHtml(user.name)},</p>
+      subject: es ? 'Verifica tu correo de manejoai' : 'Verify your manejoai email',
+      html: es
+        ? `<p>Hola ${escapeHtml(user.name)},</p>
+<p><a href="${link}">Verificar mi correo</a></p>
+<p>El enlace funciona una sola vez y vence en 24 horas.</p>`
+        : `<p>Hi ${escapeHtml(user.name)},</p>
 <p><a href="${link}">Verify my email</a></p>
 <p>The link works once and expires in 24 hours.</p>`,
     });
@@ -263,13 +270,8 @@ export class AuthService {
    * Emails a single-use link to /reset-password?token=... if the email
    * belongs to an active account. Silently does nothing otherwise - the
    * controller answers the same either way.
-   *
-   * `lang` is accepted (still sent by the frontend) but no longer changes
-   * the email itself - every outbound system email is English only now, so
-   * mail clients/spam filters see one consistent language rather than
-   * guessing from whatever the web UI happened to be showing.
    */
-  async requestPasswordReset(email: string, _lang: 'en' | 'es'): Promise<void> {
+  async requestPasswordReset(email: string, lang: 'en' | 'es'): Promise<void> {
     const user = await this.usersService.findByEmail(email);
     if (!user || !user.active) return;
 
@@ -298,8 +300,14 @@ export class AuthService {
 
     const frontendUrl = (this.config.get<string>('FRONTEND_URL') || 'http://localhost:5173').replace(/\/$/, '');
     const link = `${frontendUrl}/reset-password?token=${token}`;
-    const subject = 'Reset your manejoai password';
-    const html = `<p>Hi ${escapeHtml(user.name)},</p>
+    const es = lang === 'es';
+    const subject = es ? 'Restablece tu contraseña de manejoai' : 'Reset your manejoai password';
+    const html = es
+      ? `<p>Hola ${escapeHtml(user.name)},</p>
+<p>Recibimos una solicitud para restablecer la contraseña de tu cuenta de manejoai.</p>
+<p><a href="${link}">Elige una nueva contraseña</a></p>
+<p>El enlace funciona una sola vez y vence en 1 hora. Si no lo pediste tú, ignora este correo; tu contraseña no cambia.</p>`
+      : `<p>Hi ${escapeHtml(user.name)},</p>
 <p>We got a request to reset the password for your manejoai account.</p>
 <p><a href="${link}">Choose a new password</a></p>
 <p>The link works once and expires in 1 hour. If you didn't ask for this, ignore this email; your password stays the same.</p>`;

@@ -33,14 +33,26 @@ export class RegisterDto {
   @IsBoolean()
   @Equals(true, { message: 'You must agree to the Terms of Service and Privacy Policy.' })
   acceptTerms!: boolean;
+
+  // Language for the verification email - whatever the app is showing.
+  @IsOptional()
+  @IsIn(['en', 'es'])
+  lang?: 'en' | 'es';
+}
+
+// POST /auth/resend-verification - just the display language, the user
+// themselves comes from the JWT (see AuthController.resendVerification).
+export class ResendVerificationDto {
+  @IsOptional()
+  @IsIn(['en', 'es'])
+  lang?: 'en' | 'es';
 }
 
 export class ForgotPasswordDto {
   @IsEmail()
   email!: string;
 
-  // Accepted but ignored by AuthService.requestPasswordReset - every
-  // outbound system email is English only now, regardless of UI language.
+  // Language for the reset email - whatever the app is showing.
   @IsOptional()
   @IsIn(['en', 'es'])
   lang?: 'en' | 'es';

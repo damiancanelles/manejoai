@@ -43,6 +43,8 @@ interface RegisterInput {
   password: string;
   // Must be true - the server rejects sign-up without it.
   acceptTerms: boolean;
+  // Language for the verification email - whatever the app is showing.
+  lang?: 'en' | 'es';
 }
 
 interface AuthContextValue {

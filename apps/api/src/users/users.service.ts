@@ -119,7 +119,7 @@ export class UsersService {
 
     let newValue: string;
     let tokenType: AccountTokenType;
-    let changeLabel: string;
+    let changeLabel: { en: string; es: string };
 
     if (dto.type === 'email') {
       if (!dto.newValue) throw new BadRequestException('newValue is required to change email.');
@@ -128,12 +128,15 @@ export class UsersService {
       if (existing) throw new BadRequestException('That email is already in use.');
       newValue = dto.newValue;
       tokenType = AccountTokenType.EMAIL_CHANGE;
-      changeLabel = `change your email to ${dto.newValue}`;
+      changeLabel = { en: `change your email to ${dto.newValue}`, es: `cambiar tu correo a ${dto.newValue}` };
     } else if (dto.type === 'phone') {
       if (!dto.newValue) throw new BadRequestException('newValue is required to change phone.');
       newValue = dto.newValue;
       tokenType = AccountTokenType.PHONE_CHANGE;
-      changeLabel = `change your phone number to ${dto.newValue}`;
+      changeLabel = {
+        en: `change your phone number to ${dto.newValue}`,
+        es: `cambiar tu número de teléfono a ${dto.newValue}`,
+      };
     } else {
       if (!dto.newPassword) throw new BadRequestException('newPassword is required to change password.');
       if (dto.newPassword === dto.currentPassword) {
@@ -141,7 +144,7 @@ export class UsersService {
       }
       newValue = await bcrypt.hash(dto.newPassword, 10);
       tokenType = AccountTokenType.PASSWORD_CHANGE;
-      changeLabel = 'change your password';
+      changeLabel = { en: 'change your password', es: 'cambiar tu contraseña' };
     }
 
     const token = await issueAccountToken(this.prisma, userId, tokenType, {
@@ -153,9 +156,15 @@ export class UsersService {
 
     const frontendUrl = (this.config.get<string>('FRONTEND_URL') || 'http://localhost:5173').replace(/\/$/, '');
     const link = `${frontendUrl}/confirm-account?token=${token}`;
-    const subject = 'Confirm a change to your manejoai account';
-    const html = `<p>Hi ${escapeHtml(user.name)},</p>
-<p>We got a request to ${changeLabel} on your manejoai account.</p>
+    const es = dto.lang === 'es';
+    const subject = es ? 'Confirma un cambio en tu cuenta de manejoai' : 'Confirm a change to your manejoai account';
+    const html = es
+      ? `<p>Hola ${escapeHtml(user.name)},</p>
+<p>Recibimos una solicitud para ${changeLabel.es} en tu cuenta de manejoai.</p>
+<p><a href="${link}">Confirmar el cambio</a></p>
+<p>El enlace funciona una sola vez y vence en 1 hora. Si no lo pediste tú, ignora este correo; nada cambia hasta que hagas clic.</p>`
+      : `<p>Hi ${escapeHtml(user.name)},</p>
+<p>We got a request to ${changeLabel.en} on your manejoai account.</p>
 <p><a href="${link}">Confirm the change</a></p>
 <p>The link works once and expires in 1 hour. If you didn't ask for this, ignore this email; nothing changes until you click it.</p>`;
 

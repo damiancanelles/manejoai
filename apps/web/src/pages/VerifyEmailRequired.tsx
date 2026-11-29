@@ -11,7 +11,7 @@ import LangToggle from '../components/LangToggle';
 // The user already has a session (they signed up or logged in fine) - they
 // just can't do anything until they click the link sent to their inbox.
 export default function VerifyEmailRequired() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { user, logout, refreshUser } = useAuth();
   const navigate = useNavigate();
   const [resent, setResent] = useState(false);
@@ -24,7 +24,7 @@ export default function VerifyEmailRequired() {
     setResent(false);
     setSending(true);
     try {
-      await api.post('/auth/resend-verification');
+      await api.post('/auth/resend-verification', { lang });
       setResent(true);
     } catch (err: any) {
       setError(err.message || t('verifyRequired.error'));

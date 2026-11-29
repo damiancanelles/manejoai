@@ -3,7 +3,7 @@ import { IsEmail, IsString, MinLength } from 'class-validator';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { AuthService } from './auth.service';
-import { ForgotPasswordDto, RegisterDto, ResetPasswordDto, TokenDto } from './dto';
+import { ForgotPasswordDto, RegisterDto, ResendVerificationDto, ResetPasswordDto, TokenDto } from './dto';
 
 class LoginDto {
   @IsEmail()
@@ -64,8 +64,8 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @Post('resend-verification')
   @HttpCode(200)
-  async resendVerification(@CurrentUser() user: { userId: string }) {
-    await this.authService.resendVerification(user.userId);
+  async resendVerification(@Body() dto: ResendVerificationDto, @CurrentUser() user: { userId: string }) {
+    await this.authService.resendVerification(user.userId, dto.lang ?? 'en');
     return { ok: true };
   }
 }

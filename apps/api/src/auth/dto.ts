@@ -55,3 +55,13 @@ export class ResetPasswordDto {
   @MinLength(8, { message: 'Password must be at least 8 characters' })
   password!: string;
 }
+
+// Shared by /auth/verify-email and /auth/confirm-account-change - neither
+// needs anything but the token itself, the rest comes from the AccountToken
+// row it maps to.
+export class TokenDto {
+  @IsString()
+  @MinLength(20)
+  @MaxLength(200)
+  token!: string;
+}

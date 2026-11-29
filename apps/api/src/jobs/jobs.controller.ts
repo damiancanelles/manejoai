@@ -15,12 +15,13 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { JobStatus } from '@prisma/client';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { SubscriptionGuard } from '../common/guards/subscription.guard';
+import { EmailVerifiedGuard } from '../common/guards/email-verified.guard';
 import { CrewGuard } from '../common/guards/crew.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { JobsService } from './jobs.service';
 import { CreateJobDto, UpdateJobDto } from './dto';
 
-@UseGuards(JwtAuthGuard, SubscriptionGuard, CrewGuard)
+@UseGuards(JwtAuthGuard, SubscriptionGuard, EmailVerifiedGuard, CrewGuard)
 @Controller('jobs')
 export class JobsController {
   constructor(private jobsService: JobsService) {}

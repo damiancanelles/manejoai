@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { SubscriptionGuard } from '../common/guards/subscription.guard';
+import { EmailVerifiedGuard } from '../common/guards/email-verified.guard';
 import { CrewGuard } from '../common/guards/crew.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { PrismaService } from '../prisma/prisma.service';
@@ -8,7 +9,7 @@ import { buildPropertyStatement } from '../common/statements';
 import { PropertiesService } from './properties.service';
 import { CreatePropertyDto, UpdatePropertyDto } from './dto';
 
-@UseGuards(JwtAuthGuard, SubscriptionGuard, CrewGuard)
+@UseGuards(JwtAuthGuard, SubscriptionGuard, EmailVerifiedGuard, CrewGuard)
 @Controller('properties')
 export class PropertiesController {
   constructor(

@@ -8,6 +8,8 @@ import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import ConfirmAccount from './pages/ConfirmAccount';
+import VerifyEmailRequired from './pages/VerifyEmailRequired';
 import NotFound from './pages/NotFound';
 import Dashboard from './pages/Dashboard';
 import Accounts from './pages/Accounts';
@@ -51,6 +53,9 @@ export default function App() {
       <Route path="/terms" element={<Terms />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
+      {/* Public - the link in the verification/change-confirmation emails
+          may be opened signed-out or in a different browser entirely. */}
+      <Route path="/confirm-account" element={<ConfirmAccount />} />
       <Route element={<ProtectedRoute />}>
         {/* No sidebar/Layout here - a super-admin has no business of their
             own to navigate (Jobs/Invoices/etc are meaningless for them),
@@ -62,6 +67,9 @@ export default function App() {
         {/* No sidebar - a crew account's whole app is this one page (see
             ProtectedRoute, which redirects crew here from anywhere else). */}
         <Route path="/crew" element={<Crew />} />
+        {/* No sidebar - where ProtectedRoute sends an unverified account;
+            nothing else in the sidebar would work for them yet anyway. */}
+        <Route path="/verify-email-required" element={<VerifyEmailRequired />} />
         <Route element={<Layout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/accounts" element={<Accounts />} />

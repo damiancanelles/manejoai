@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { SubscriptionGuard } from '../common/guards/subscription.guard';
+import { EmailVerifiedGuard } from '../common/guards/email-verified.guard';
 import { CrewGuard } from '../common/guards/crew.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { TimeEntriesService } from './time-entries.service';
@@ -8,7 +9,7 @@ import { CreateManualTimeEntryDto, UpdateTimeEntryDto } from './dto';
 
 type AuthedUser = { userId: string; businessId: string };
 
-@UseGuards(JwtAuthGuard, SubscriptionGuard)
+@UseGuards(JwtAuthGuard, SubscriptionGuard, EmailVerifiedGuard)
 @Controller('time-entries')
 export class TimeEntriesController {
   constructor(private timeEntriesService: TimeEntriesService) {}

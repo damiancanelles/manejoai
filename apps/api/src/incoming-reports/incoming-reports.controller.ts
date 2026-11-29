@@ -3,6 +3,7 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import { ReportStatus } from '@prisma/client';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { SubscriptionGuard } from '../common/guards/subscription.guard';
+import { EmailVerifiedGuard } from '../common/guards/email-verified.guard';
 import { CrewGuard } from '../common/guards/crew.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { IncomingReportsService } from './incoming-reports.service';
@@ -13,7 +14,7 @@ type AuthedUser = { userId: string; businessId: string };
 // CrewGuard is applied per-method below, not at the class level - crew
 // accounts submit reports (see the POST route, added separately) but can't
 // list/review/convert/dismiss them, so it can't cover every route here.
-@UseGuards(JwtAuthGuard, SubscriptionGuard)
+@UseGuards(JwtAuthGuard, SubscriptionGuard, EmailVerifiedGuard)
 @Controller('incoming-reports')
 export class IncomingReportsController {
   constructor(private incomingReportsService: IncomingReportsService) {}

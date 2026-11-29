@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } f
 import { InvoiceStatus } from '@prisma/client';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { SubscriptionGuard } from '../common/guards/subscription.guard';
+import { EmailVerifiedGuard } from '../common/guards/email-verified.guard';
 import { CrewGuard } from '../common/guards/crew.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { InvoicesService } from './invoices.service';
@@ -10,7 +11,7 @@ import { CreateInvoiceDto, InvoiceItemInputDto, UpdateInvoiceDto, UpdateInvoiceI
 
 type AuthedUser = { userId: string; businessId: string };
 
-@UseGuards(JwtAuthGuard, SubscriptionGuard, CrewGuard)
+@UseGuards(JwtAuthGuard, SubscriptionGuard, EmailVerifiedGuard, CrewGuard)
 @Controller('invoices')
 export class InvoicesController {
   constructor(

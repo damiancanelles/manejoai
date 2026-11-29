@@ -1,6 +1,7 @@
 import { BadRequestException, Body, Controller, Headers, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { SubscriptionGuard } from '../common/guards/subscription.guard';
+import { EmailVerifiedGuard } from '../common/guards/email-verified.guard';
 import { CrewGuard } from '../common/guards/crew.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { BillingService } from './billing.service';
@@ -22,7 +23,7 @@ export class BillingController {
   // In-app upgrade/downgrade for a business that already has a subscription.
   // SubscriptionGuard here (unlike /checkout) - a lapsed business has no
   // subscription to swap the price on; they resubscribe via /checkout.
-  @UseGuards(JwtAuthGuard, SubscriptionGuard, CrewGuard)
+  @UseGuards(JwtAuthGuard, SubscriptionGuard, EmailVerifiedGuard, CrewGuard)
   @Post('billing/change-plan')
   async changePlan(@Body() dto: PlanDto, @CurrentUser() user: { businessId: string }) {
     await this.billingService.changePlan(user.businessId, dto.tier);

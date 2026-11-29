@@ -3,19 +3,21 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
 import { createHash, randomBytes } from 'crypto';
-import { StaffRole } from '@prisma/client';
+import { AccountTokenType, Prisma, StaffRole } from '@prisma/client';
 
 import { UsersService } from '../users/users.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { slugify } from '../common/slugify';
 import { RegisterDto } from './dto';
+import { hashAccountToken, issueAccountToken } from './account-token.util';
 
 interface AuthUser {
   id: string;
   businessId: string;
   email: string;
   role: StaffRole;
+  emailVerifiedAt: Date | null;
   business: {
     id: string;
     name: string;
@@ -46,7 +48,7 @@ export class AuthService {
     const payload = { sub: user.id, email: user.email, role: user.role, businessId: user.businessId };
     return {
       accessToken: await this.jwtService.signAsync(payload),
-      user: { id: user.id, email: user.email, name: user.name, role: user.role },
+      user: { id: user.id, email: user.email, name: user.name, role: user.role, emailVerifiedAt: user.emailVerifiedAt },
       business: user.business,
     };
   }
@@ -126,7 +128,126 @@ export class AuthService {
       include: { business: true },
     });
 
+    await this.sendVerificationEmail(user.id, user.email, user.name, 'en');
+
     return this.issueSession(user);
+  }
+
+  // ---------- Email verification (sign-up) ----------
+
+  private static readonly EMAIL_VERIFY_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+  private static readonly EMAIL_VERIFY_COOLDOWN_MS = 60 * 1000;
+
+  private async sendVerificationEmail(userId: string, email: string, name: string, lang: 'en' | 'es'): Promise<void> {
+    const token = await issueAccountToken(this.prisma, userId, AccountTokenType.EMAIL_VERIFY, {
+      ttlMs: AuthService.EMAIL_VERIFY_TTL_MS,
+      cooldownMs: 0, // always send the first one, at sign-up
+    });
+    if (!token) return;
+
+    const frontendUrl = (this.config.get<string>('FRONTEND_URL') || 'http://localhost:5173').replace(/\/$/, '');
+    const link = `${frontendUrl}/confirm-account?token=${token}`;
+    const es = lang === 'es';
+    const subject = es ? 'Verifica tu correo de manejoai' : 'Verify your manejoai email';
+    const html = es
+      ? `<p>Hola ${escapeHtml(name)},</p>
+<p>Gracias por crear una cuenta en manejoai. Confirma tu correo para empezar a usar la aplicación.</p>
+<p><a href="${link}">Verificar mi correo</a></p>
+<p>El enlace funciona una sola vez y vence en 24 horas.</p>`
+      : `<p>Hi ${escapeHtml(name)},</p>
+<p>Thanks for creating a manejoai account. Confirm your email to start using the app.</p>
+<p><a href="${link}">Verify my email</a></p>
+<p>The link works once and expires in 24 hours.</p>`;
+
+    await this.mail.send({ to: email, subject, html });
+  }
+
+  /**
+   * Called by the logged-in-but-unverified user from the "verify your
+   * email" screen (POST /auth/resend-verification, JwtAuthGuard only - no
+   * EmailVerifiedGuard, obviously). Same cooldown shape as password reset.
+   */
+  async resendVerification(userId: string): Promise<void> {
+    const user = await this.usersService.findById(userId);
+    if (!user) return;
+    if (user.emailVerifiedAt) {
+      throw new BadRequestException('Your email is already verified.');
+    }
+    const token = await issueAccountToken(this.prisma, userId, AccountTokenType.EMAIL_VERIFY, {
+      ttlMs: AuthService.EMAIL_VERIFY_TTL_MS,
+      cooldownMs: AuthService.EMAIL_VERIFY_COOLDOWN_MS,
+    });
+    if (!token) return; // within cooldown - no-op, same as requestPasswordReset
+
+    const frontendUrl = (this.config.get<string>('FRONTEND_URL') || 'http://localhost:5173').replace(/\/$/, '');
+    const link = `${frontendUrl}/confirm-account?token=${token}`;
+    await this.mail.send({
+      to: user.email,
+      subject: 'Verify your manejoai email',
+      html: `<p>Hi ${escapeHtml(user.name)},</p>
+<p><a href="${link}">Verify my email</a></p>
+<p>The link works once and expires in 24 hours.</p>`,
+    });
+  }
+
+  /**
+   * One shared confirm for every AccountToken type - the sign-up
+   * verification link and the three Settings "confirm this change" links
+   * (see UsersService.requestAccountChange) all land here. Which User field
+   * gets applied depends on `type`; the frontend just shows a message
+   * matching the `type` it gets back.
+   */
+  async confirmAccountAction(token: string): Promise<{ ok: true; type: AccountTokenType }> {
+    const record = await this.prisma.accountToken.findUnique({
+      where: { tokenHash: hashAccountToken(token) },
+      include: { user: true },
+    });
+    if (!record || record.usedAt || record.expiresAt.getTime() < Date.now() || !record.user.active) {
+      throw new BadRequestException('This confirmation link is invalid or has expired. Request a new one.');
+    }
+
+    const now = new Date();
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        const claimed = await tx.accountToken.updateMany({
+          where: { id: record.id, usedAt: null },
+          data: { usedAt: now },
+        });
+        if (claimed.count === 0) {
+          throw new BadRequestException('This confirmation link is invalid or has expired. Request a new one.');
+        }
+
+        switch (record.type) {
+          case AccountTokenType.EMAIL_VERIFY:
+            await tx.user.update({ where: { id: record.userId }, data: { emailVerifiedAt: now } });
+            break;
+          case AccountTokenType.EMAIL_CHANGE:
+            await tx.user.update({ where: { id: record.userId }, data: { email: record.newValue! } });
+            break;
+          case AccountTokenType.PHONE_CHANGE:
+            await tx.user.update({ where: { id: record.userId }, data: { phone: record.newValue } });
+            break;
+          case AccountTokenType.PASSWORD_CHANGE:
+            await tx.user.update({ where: { id: record.userId }, data: { passwordHash: record.newValue! } });
+            break;
+        }
+
+        // Retire any other outstanding links of this SAME type for this user.
+        await tx.accountToken.updateMany({
+          where: { userId: record.userId, type: record.type, usedAt: null },
+          data: { usedAt: now },
+        });
+      });
+    } catch (err) {
+      // The new email could have been taken by someone else in the time
+      // between request and confirm - surface that clearly instead of a 500.
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+        throw new BadRequestException('That email is already in use.');
+      }
+      throw err;
+    }
+
+    return { ok: true, type: record.type };
   }
 
   // ---------- Forgot / reset password ----------

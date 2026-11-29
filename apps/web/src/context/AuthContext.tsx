@@ -7,6 +7,10 @@ export interface AuthUser {
   email: string;
   name: string;
   role: 'ADMIN' | 'STAFF' | 'SUPERADMIN' | 'CREW';
+  // Null until the sign-up verification link is clicked - see
+  // EmailVerifiedGuard on the backend and ProtectedRoute here, which
+  // redirects to /verify-email-required until this is set.
+  emailVerifiedAt: string | null;
 }
 
 export interface Business {
@@ -52,6 +56,10 @@ interface AuthContextValue {
   // call) into context + localStorage, so invoice PDFs/emails pick up the
   // new name/address immediately without needing a re-login.
   setBusiness: (business: Business) => void;
+  // Re-fetches GET /users/me and syncs it into context + localStorage -
+  // used right after confirming an email verification or an email/phone
+  // change, so the app reflects it immediately without a fresh login.
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -70,6 +78,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   function setBusiness(next: Business) {
     localStorage.setItem('manejoai_business', JSON.stringify(next));
     setBusinessState(next);
+  }
+
+  async function refreshUser() {
+    const me = await api.get<{ id: string; email: string; name: string; phone: string | null; role: AuthUser['role']; emailVerifiedAt: string | null }>(
+      '/users/me',
+    );
+    const next: AuthUser = { id: me.id, email: me.email, name: me.name, role: me.role, emailVerifiedAt: me.emailVerifiedAt };
+    localStorage.setItem('manejoai_user', JSON.stringify(next));
+    setUser(next);
   }
 
   function storeSession(res: { accessToken: string; user: AuthUser; business: Business }) {
@@ -111,7 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, business, loading, login, register, logout, setBusiness }}>
+    <AuthContext.Provider value={{ user, business, loading, login, register, logout, setBusiness, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );
@@ -139,4 +156,14 @@ export function isSuperAdmin() {
 // ProtectedRoute and Home() in App.tsx.
 export function isCrew() {
   return readStored<AuthUser>('manejoai_user')?.role === 'CREW';
+}
+
+// True once the sign-up verification link has been clicked. Every account
+// created before this feature existed (and every crew account, created by
+// an admin rather than self-signed-up) is backfilled/created already
+// verified - see the email_verification_and_account_changes migration and
+// UsersService.createCrewUser. Checked by ProtectedRoute, same pattern as
+// isCrew()/isSuperAdmin().
+export function isEmailVerified() {
+  return !!readStored<AuthUser>('manejoai_user')?.emailVerifiedAt;
 }

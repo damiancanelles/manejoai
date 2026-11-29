@@ -140,6 +140,16 @@ model User {
   // existed (and for crew accounts, who never see the sign-up page).
   termsAcceptedAt DateTime?
 
+  // Personal contact phone (distinct from Business.phone, the business's own
+  // number shown on invoices) - optional, set via the email/phone/password
+  // change flow (see AccountToken) like email and password are.
+  phone String?
+
+  // Set once this account's email has been confirmed via the link sent at
+  // sign-up (see AuthService.register/verifyEmail). Null blocks every
+  // business-data route (see EmailVerifiedGuard) until they click it.
+  emailVerifiedAt DateTime?
+
   jobsCreated     Job[]     @relation("JobCreatedBy")
   invoicesCreated Invoice[] @relation("InvoiceCreatedBy")
   quotesCreated   Quote[]   @relation("QuoteCreatedBy")
@@ -148,6 +158,7 @@ model User {
   reportsSubmitted IncomingReport[] @relation("ReportSubmittedBy")
   timeEntries      TimeEntry[]
   passwordResetTokens PasswordResetToken[]
+  accountTokens       AccountToken[]
 
   @@index([businessId])
 }
@@ -164,6 +175,35 @@ model PasswordResetToken {
   expiresAt DateTime
   usedAt    DateTime?
   createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+enum AccountTokenType {
+  EMAIL_VERIFY // sent once at sign-up; newValue unused
+  EMAIL_CHANGE // newValue is the new email address
+  PHONE_CHANGE // newValue is the new phone number
+  PASSWORD_CHANGE // newValue is the new password's bcrypt hash, never the plaintext
+}
+
+// Shared "click the link in your email to confirm this" mechanism for
+// everything a logged-in user can change about their own account - email
+// verification at sign-up, and changing email/phone/password from Settings
+// (see UsersService.requestAccountChange/confirmAccountChange). Confirmation
+// always goes to the CURRENT email on file, not a new one being set, so
+// whoever controls that inbox is the one approving any change - the same
+// hash/single-use/expiry shape as PasswordResetToken, kept as its own table
+// since that one is the unauthenticated "forgot password" flow.
+model AccountToken {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      AccountTokenType
+  newValue  String?
+  tokenHash String           @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime         @default(now())
 
   @@index([userId])
 }

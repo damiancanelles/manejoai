@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } f
 import { QuoteStatus } from '@prisma/client';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { SubscriptionGuard } from '../common/guards/subscription.guard';
+import { EmailVerifiedGuard } from '../common/guards/email-verified.guard';
 import { CrewGuard } from '../common/guards/crew.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { QuotesService } from './quotes.service';
@@ -9,7 +10,7 @@ import { CreateQuoteDto, QuoteItemInputDto, UpdateQuoteDto, UpdateQuoteItemDto }
 
 type AuthedUser = { userId: string; businessId: string };
 
-@UseGuards(JwtAuthGuard, SubscriptionGuard, CrewGuard)
+@UseGuards(JwtAuthGuard, SubscriptionGuard, EmailVerifiedGuard, CrewGuard)
 @Controller('quotes')
 export class QuotesController {
   constructor(private quotesService: QuotesService) {}

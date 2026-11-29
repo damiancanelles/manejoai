@@ -1,4 +1,4 @@
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsIn, IsOptional, IsString, MinLength } from 'class-validator';
 
 export class ChangePasswordDto {
   @IsString()
@@ -15,6 +15,31 @@ export class RegisterPushTokenDto {
   // format isn't a stable contract to hard-code a regex against.
   @IsString()
   token!: string;
+}
+
+// POST /users/me/request-change - see UsersService.requestAccountChange.
+// Changing email or phone needs newValue; changing password needs
+// newPassword instead - validated together in the service, since which one
+// is required depends on `type`.
+export class RequestAccountChangeDto {
+  @IsIn(['email', 'phone', 'password'])
+  type!: 'email' | 'phone' | 'password';
+
+  @IsString()
+  currentPassword!: string;
+
+  @IsOptional()
+  @IsString()
+  newValue?: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(8, { message: 'Password must be at least 8 characters' })
+  newPassword?: string;
+
+  @IsOptional()
+  @IsIn(['en', 'es'])
+  lang?: 'en' | 'es';
 }
 
 export class CreateCrewUserDto {

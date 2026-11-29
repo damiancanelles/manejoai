@@ -1,7 +1,9 @@
-import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post, UseGuards } from '@nestjs/common';
 import { IsEmail, IsString, MinLength } from 'class-validator';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { AuthService } from './auth.service';
-import { ForgotPasswordDto, RegisterDto, ResetPasswordDto } from './dto';
+import { ForgotPasswordDto, RegisterDto, ResetPasswordDto, TokenDto } from './dto';
 
 class LoginDto {
   @IsEmail()
@@ -12,8 +14,9 @@ class LoginDto {
   password!: string;
 }
 
-// No JwtAuthGuard on this controller - every endpoint is for someone who
-// isn't logged in yet.
+// No JwtAuthGuard on this controller by default - every endpoint is for
+// someone who isn't logged in yet, except resend-verification below, which
+// opts into JwtAuthGuard on its own.
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}
@@ -43,5 +46,26 @@ export class AuthController {
   @HttpCode(200)
   resetPassword(@Body() dto: ResetPasswordDto) {
     return this.authService.resetPassword(dto.token, dto.password);
+  }
+
+  // The landing page for every AccountToken link: sign-up email
+  // verification, and the three Settings "confirm this change" links (see
+  // UsersService.requestAccountChange). The `type` in the response tells the
+  // frontend which message to show.
+  @Post('confirm-account')
+  @HttpCode(200)
+  confirmAccount(@Body() dto: TokenDto) {
+    return this.authService.confirmAccountAction(dto.token);
+  }
+
+  // Resending the sign-up verification email needs to know WHO - the only
+  // endpoint on this controller that requires being logged in (but
+  // deliberately not EmailVerifiedGuard, or this would be unreachable).
+  @UseGuards(JwtAuthGuard)
+  @Post('resend-verification')
+  @HttpCode(200)
+  async resendVerification(@CurrentUser() user: { userId: string }) {
+    await this.authService.resendVerification(user.userId);
+    return { ok: true };
   }
 }

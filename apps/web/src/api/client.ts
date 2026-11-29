@@ -47,6 +47,19 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     throw new Error('Subscription required');
   }
 
+  // Email not verified yet (see EmailVerifiedGuard) - a 403 carries this
+  // specific `code` rather than just a message, since 403 is also used for
+  // other, non-redirecting cases (CrewGuard, ProTierGuard). Still logged in,
+  // so redirect to the verify screen instead of clearing the session.
+  if (res.status === 403 && window.location.pathname !== '/verify-email-required') {
+    const body = await res.json().catch(() => ({}));
+    if (body.code === 'EMAIL_NOT_VERIFIED') {
+      window.location.href = '/verify-email-required';
+      throw new Error('Email verification required');
+    }
+    throw new Error(body.message || 'Request failed (403)');
+  }
+
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     throw new Error(body.message || `Request failed (${res.status})`);

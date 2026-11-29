@@ -39,7 +39,8 @@ export class ForgotPasswordDto {
   @IsEmail()
   email!: string;
 
-  // Language for the reset email - whatever the app is showing.
+  // Accepted but ignored by AuthService.requestPasswordReset - every
+  // outbound system email is English only now, regardless of UI language.
   @IsOptional()
   @IsIn(['en', 'es'])
   lang?: 'en' | 'es';

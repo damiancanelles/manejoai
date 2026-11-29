@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import LogoMark from '../components/LogoMark';
 import LegalFooter from '../components/LegalFooter';
+import { SUPPORT_EMAIL } from '../lib/support';
 
 // Static English legal text, not run through the app's i18n dictionary -
 // unlike the rest of the UI, a policy like this needs one authoritative
@@ -153,8 +154,8 @@ export default function Privacy() {
         <Section title="Contact us">
           <p>
             Questions about this policy or your data:{' '}
-            <a href="mailto:privacy@manejoai.cloud" className="text-indigo-600 hover:underline">
-              privacy@manejoai.cloud
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="text-indigo-600 hover:underline">
+              {SUPPORT_EMAIL}
             </a>
           </p>
         </Section>

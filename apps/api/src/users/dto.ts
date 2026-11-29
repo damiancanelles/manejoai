@@ -37,6 +37,8 @@ export class RequestAccountChangeDto {
   @MinLength(8, { message: 'Password must be at least 8 characters' })
   newPassword?: string;
 
+  // Accepted but ignored by UsersService.requestAccountChange - every
+  // outbound system email is English only now, regardless of UI language.
   @IsOptional()
   @IsIn(['en', 'es'])
   lang?: 'en' | 'es';

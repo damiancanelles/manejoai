@@ -4,6 +4,7 @@ import { api } from '../api/client';
 import { downloadQuotePdf } from '../lib/quotePdf';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n';
+import { formatCalendarDate } from '../lib/dates';
 
 interface QuoteItem {
   id: string;
@@ -168,7 +169,7 @@ export default function QuoteDetail() {
       <div className="rounded-lg border border-slate-200 bg-white p-4 text-sm shadow-sm">
         <div className="mb-2 flex justify-between">
           <span className="text-slate-500">{t('quoteDetail.issued')}</span>
-          <span>{new Date(quote.issueDate).toLocaleDateString(locale)}</span>
+          <span>{formatCalendarDate(quote.issueDate, locale)}</span>
         </div>
         {quote.job && (
           <div className="mb-2 flex justify-between">

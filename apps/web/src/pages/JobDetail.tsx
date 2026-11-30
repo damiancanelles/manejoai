@@ -2,6 +2,7 @@ import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { useI18n } from '../i18n';
+import { calendarDateKey, formatCalendarDate } from '../lib/dates';
 
 interface Photo {
   id: string;
@@ -29,7 +30,7 @@ interface Account {
 
 function toDateInputValue(iso?: string | null) {
   if (!iso) return '';
-  return iso.slice(0, 10);
+  return calendarDateKey(iso);
 }
 
 export default function JobDetail() {
@@ -120,7 +121,7 @@ export default function JobDetail() {
               {job.account.name}
             </Link>
             {job.property && <> — {job.property.name}</>}
-            {job.scheduledAt && <> — {t('jobDetail.scheduledOn', { date: new Date(job.scheduledAt).toLocaleDateString(locale) })}</>}
+            {job.scheduledAt && <> — {t('jobDetail.scheduledOn', { date: formatCalendarDate(job.scheduledAt, locale) })}</>}
           </p>
         </div>
         <button

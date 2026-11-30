@@ -6,6 +6,7 @@ import { PAGE_SIZE, paginate } from '../lib/paginate';
 import { downloadQuotePdfById } from '../lib/quotePdf';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n';
+import { formatCalendarDate } from '../lib/dates';
 
 interface Quote {
   id: string;
@@ -136,7 +137,7 @@ export default function Quotes() {
                     <td className="px-4 py-2">{q.notes || '—'}</td>
                     <td className="px-4 py-2">{money(q.amountCents)}</td>
                     <td className="px-4 py-2">{t(`status.${q.status}`)}</td>
-                    <td className="px-4 py-2">{new Date(q.issueDate).toLocaleDateString(locale)}</td>
+                    <td className="px-4 py-2">{formatCalendarDate(q.issueDate, locale)}</td>
                     <td className="px-4 py-2">
                       <button
                         onClick={() => handleDownload(q.id)}

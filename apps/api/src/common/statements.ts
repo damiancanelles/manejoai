@@ -83,14 +83,14 @@ export async function buildAccountStatement(
       amountCents: true,
       property: { select: { name: true } },
     },
-    orderBy: { issueDate: 'asc' },
+    orderBy: [{ issueDate: 'asc' }, { createdAt: 'asc' }],
   });
   const invoices: StatementInvoiceRow[] = invoiceRows.map((i) => ({ ...i, propertyName: i.property?.name ?? null }));
 
   const paymentRows = await prisma.payment.findMany({
     where: { accountId, paidAt: dateRangeFilter(dateFrom, dateTo) },
     include: { invoices: { select: { invoiceNumber: true } } },
-    orderBy: { paidAt: 'asc' },
+    orderBy: [{ paidAt: 'asc' }, { createdAt: 'asc' }],
   });
   const payments: StatementPaymentRow[] = paymentRows.map((p) => ({
     id: p.id,
@@ -133,14 +133,14 @@ export async function buildPropertyStatement(
   const invoiceRows = await prisma.invoice.findMany({
     where: { propertyId, issueDate: dateRangeFilter(dateFrom, dateTo) },
     select: { id: true, invoiceNumber: true, title: true, issueDate: true, dueDate: true, status: true, amountCents: true },
-    orderBy: { issueDate: 'asc' },
+    orderBy: [{ issueDate: 'asc' }, { createdAt: 'asc' }],
   });
   const invoices: StatementInvoiceRow[] = invoiceRows.map((i) => ({ ...i, propertyName: property.name }));
 
   const paymentRows = await prisma.payment.findMany({
     where: { accountId: property.account.id, paidAt: dateRangeFilter(dateFrom, dateTo), invoices: { some: { propertyId } } },
     include: { invoices: { select: { invoiceNumber: true, amountCents: true, propertyId: true } } },
-    orderBy: { paidAt: 'asc' },
+    orderBy: [{ paidAt: 'asc' }, { createdAt: 'asc' }],
   });
   const payments: StatementPaymentRow[] = paymentRows.map((p) => {
     const ownInvoices = p.invoices.filter((i) => i.propertyId === propertyId);

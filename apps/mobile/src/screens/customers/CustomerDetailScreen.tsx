@@ -12,6 +12,7 @@ import Section from '../../components/Section';
 import { statusTone } from '../../lib/statusTone';
 import { colors, spacing } from '../../theme';
 import type { CustomersStackParamList, JobsStackParamList, QuotesStackParamList, InvoicesStackParamList } from '../../navigation/types';
+import { formatCalendarDate } from '../../lib/dates';
 
 interface Property {
   id: string;
@@ -172,7 +173,7 @@ export default function CustomerDetailScreen() {
           <ListRow
             key={p.id}
             title={money(p.amountCents)}
-            subtitle={`${new Date(p.paidAt).toLocaleDateString(locale)} · ${p.invoices.map((i) => i.invoiceNumber).join(', ')}`}
+            subtitle={`${formatCalendarDate(p.paidAt, locale)} · ${p.invoices.map((i) => i.invoiceNumber).join(', ')}`}
           />
         ))}
       </Section>

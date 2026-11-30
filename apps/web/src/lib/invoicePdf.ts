@@ -1,6 +1,7 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { api } from '../api/client';
+import { formatCalendarDate } from './dates';
 
 // The invoice issuer's own info - printed in the header and the payment
 // footer. Comes from the logged-in user's Business (see useAuth().business)
@@ -42,7 +43,7 @@ function money(cents: number) {
 }
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  return formatCalendarDate(iso, 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
 const PAGE_WIDTH = 612; // US Letter, points

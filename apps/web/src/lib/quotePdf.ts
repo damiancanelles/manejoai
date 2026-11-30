@@ -2,6 +2,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import type { CompanyInfo } from './invoicePdf';
 import { api } from '../api/client';
+import { formatCalendarDate } from './dates';
 
 interface QuoteItem {
   description: string;
@@ -24,7 +25,7 @@ function money(cents: number) {
 }
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  return formatCalendarDate(iso, 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
 const PAGE_WIDTH = 612; // US Letter, points

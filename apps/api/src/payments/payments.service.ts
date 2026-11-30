@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InvoiceStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { RecordPaymentDto } from './dto';
+import { toCalendarDate } from '../common/calendar-date';
 
 const UNPAYABLE_STATUSES: InvoiceStatus[] = [InvoiceStatus.PAID, InvoiceStatus.CANCELED];
 
@@ -46,7 +47,7 @@ export class PaymentsService {
       );
     }
 
-    const paidAt = new Date(dto.paidAt);
+    const paidAt = toCalendarDate(dto.paidAt);
     const amountCents = invoices.reduce((sum, i) => sum + i.amountCents, 0);
 
     const payment = await this.prisma.$transaction(async (tx) => {
@@ -77,7 +78,7 @@ export class PaymentsService {
             }
           : {}),
       },
-      orderBy: { paidAt: 'desc' },
+      orderBy: [{ paidAt: 'desc' }, { createdAt: 'desc' }],
       include: { account: true, invoices: true },
     });
   }

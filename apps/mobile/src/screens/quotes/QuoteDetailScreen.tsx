@@ -10,6 +10,7 @@ import EditableLineItems from '../../components/EditableLineItems';
 import { statusTone } from '../../lib/statusTone';
 import { colors, spacing, tones } from '../../theme';
 import type { QuotesStackParamList } from '../../navigation/types';
+import { formatCalendarDate } from '../../lib/dates';
 
 interface QuoteItem {
   id: string;
@@ -113,7 +114,7 @@ export default function QuoteDetailScreen() {
       <Text style={styles.subtitle}>{data.account.name}{data.property ? ` · ${data.property.name}` : ''}</Text>
 
       <DetailCard>
-        <DetailField label={t('quoteDetail.issued')} value={new Date(data.issueDate).toLocaleDateString(locale)} />
+        <DetailField label={t('quoteDetail.issued')} value={formatCalendarDate(data.issueDate, locale)} />
         {data.job && <DetailField label={t('quoteDetail.job')} value={data.job.title} />}
       </DetailCard>
 

@@ -8,6 +8,8 @@
 // CANCELED, bucketed by issueDate, not when/whether it was paid. See
 // sumByStatus for the PAID-only (cash-collected) figures.
 
+import { calendarDateLocal } from './dates';
+
 export interface StatsInvoice {
   amountCents: number;
   status: string;
@@ -20,12 +22,12 @@ export interface StatsInvoice {
 
 /** Every calendar year that has at least one invoice, newest first. */
 export function yearsWithInvoices(invoices: StatsInvoice[]): number[] {
-  const years = new Set(invoices.map((i) => new Date(i.issueDate).getFullYear()));
+  const years = new Set(invoices.map((i) => calendarDateLocal(i.issueDate).getFullYear()));
   return [...years].sort((a, b) => b - a);
 }
 
 function matchesYear(invoice: StatsInvoice, year: number | null): boolean {
-  return year == null || new Date(invoice.issueDate).getFullYear() === year;
+  return year == null || calendarDateLocal(invoice.issueDate).getFullYear() === year;
 }
 
 export function sumByStatus(invoices: StatsInvoice[], status: string, year: number | null = null): number {
@@ -65,7 +67,7 @@ export function monthlyIncome(invoices: StatsInvoice[], year: number | null, loc
     }
     const byKey = new Map(buckets.map((b) => [b.key, b]));
     for (const inv of relevant) {
-      const d = new Date(inv.issueDate);
+      const d = calendarDateLocal(inv.issueDate);
       if (d.getFullYear() !== year) continue;
       const key = `${year}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       byKey.get(key)!.cents += inv.amountCents;
@@ -75,7 +77,7 @@ export function monthlyIncome(invoices: StatsInvoice[], year: number | null, loc
 
   const byKey = new Map<string, MonthBucket>();
   for (const inv of relevant) {
-    const d = new Date(inv.issueDate);
+    const d = calendarDateLocal(inv.issueDate);
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     if (!byKey.has(key)) {
       byKey.set(key, { key, label: d.toLocaleDateString(locale, { month: 'short', year: '2-digit' }), cents: 0 });

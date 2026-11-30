@@ -11,6 +11,7 @@ import SelectField from '../../components/SelectField';
 import { statusTone } from '../../lib/statusTone';
 import { colors, spacing } from '../../theme';
 import type { InvoicesStackParamList } from '../../navigation/types';
+import { formatCalendarDate } from '../../lib/dates';
 
 interface Reminder {
   id: string;
@@ -218,8 +219,8 @@ export default function InvoiceDetailScreen() {
       )}
 
       <DetailCard>
-        <DetailField label={t('invoiceDetail.issued')} value={new Date(data.issueDate).toLocaleDateString(locale)} />
-        <DetailField label={t('invoiceDetail.due')} value={new Date(data.dueDate).toLocaleDateString(locale)} />
+        <DetailField label={t('invoiceDetail.issued')} value={formatCalendarDate(data.issueDate, locale)} />
+        <DetailField label={t('invoiceDetail.due')} value={formatCalendarDate(data.dueDate, locale)} />
         {data.job && <DetailField label={t('invoiceDetail.job')} value={data.job.title} />}
         <View style={styles.titleRow}>
           <Text style={styles.titleLabel}>{t('invoiceDetail.titleLabel')}</Text>

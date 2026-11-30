@@ -7,6 +7,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { subscriptionActiveWhere } from '../common/subscription';
 import { AlertsService } from '../monitoring/alerts.service';
+import { calendarDateKey, calendarDateString } from '../common/calendar-date';
 
 function money(cents: number) {
   return `$${(cents / 100).toFixed(2)}`;
@@ -201,7 +202,7 @@ export class RemindersService {
       // "days overdue" instead of one flat undifferentiated table.
       const byDueDate = new Map<string, typeof group>();
       for (const inv of group) {
-        const key = inv.dueDate.toISOString().slice(0, 10);
+        const key = calendarDateKey(inv.dueDate);
         const bucket = byDueDate.get(key);
         if (bucket) bucket.push(inv);
         else byDueDate.set(key, [inv]);
@@ -225,7 +226,7 @@ export class RemindersService {
             .join('');
           return `
         <p style="margin:16px 0 4px;font-family:sans-serif;font-size:14px;font-weight:600;">
-          Due ${invs[0].dueDate.toDateString()} — ${daysPastDue} day${daysPastDue === 1 ? '' : 's'} overdue
+          Due ${calendarDateString(invs[0].dueDate)} — ${daysPastDue} day${daysPastDue === 1 ? '' : 's'} overdue
         </p>
         <table style="border-collapse:collapse;font-family:sans-serif;font-size:14px;width:100%;max-width:420px;">
           <thead>

@@ -10,6 +10,7 @@ import FilterPills from '../../components/FilterPills';
 import Badge from '../../components/Badge';
 import { statusTone } from '../../lib/statusTone';
 import { colors, spacing } from '../../theme';
+import { formatCalendarDate } from '../../lib/dates';
 
 interface JobRow {
   id: string;
@@ -138,7 +139,7 @@ function InvoicesReport() {
       await shareCsv(
         `invoices-report.csv`,
         ['Invoice', t('reports.csvStatus'), t('reports.csvCustomer'), 'Amount', 'Due date'],
-        invoices.map((i) => [i.invoiceNumber, t(`status.${i.status}`), i.account.name, money(i.amountCents), new Date(i.dueDate).toLocaleDateString(locale)]),
+        invoices.map((i) => [i.invoiceNumber, t(`status.${i.status}`), i.account.name, money(i.amountCents), formatCalendarDate(i.dueDate, locale)]),
       );
     } catch {
       Alert.alert(t('assistant.error'));

@@ -6,6 +6,7 @@ import { PAGE_SIZE, paginate } from '../lib/paginate';
 import { downloadInvoicePdfById } from '../lib/invoicePdf';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n';
+import { formatCalendarDate } from '../lib/dates';
 
 interface Invoice {
   id: string;
@@ -360,7 +361,7 @@ export default function Invoices() {
                     <td className="px-4 py-2">{inv.title}</td>
                     <td className="px-4 py-2">{money(inv.amountCents)}</td>
                     <td className="px-4 py-2">{t(`status.${inv.status}`)}</td>
-                    <td className="px-4 py-2">{new Date(inv.dueDate).toLocaleDateString(locale)}</td>
+                    <td className="px-4 py-2">{formatCalendarDate(inv.dueDate, locale)}</td>
                     <td className="px-4 py-2">
                       <button
                         onClick={() => handleDownload(inv.id)}

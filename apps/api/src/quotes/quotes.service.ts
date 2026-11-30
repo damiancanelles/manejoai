@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InvoiceStatus, QuoteStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { searchTerms } from '../common/search';
+import { addCalendarDays, toCalendarDate } from '../common/calendar-date';
 import { CreateQuoteDto, QuoteItemInputDto, UpdateQuoteDto, UpdateQuoteItemDto } from './dto';
 
 function lineTotal(item: { quantity: number; unitPriceCents: number }) {
@@ -97,7 +98,7 @@ export class QuotesService {
         propertyId: dto.propertyId,
         jobId: dto.jobId,
         amountCents,
-        issueDate: dto.issueDate ? new Date(dto.issueDate) : new Date(),
+        issueDate: toCalendarDate(dto.issueDate),
         notes: dto.notes,
         quoteNumber,
         status: QuoteStatus.PENDING,
@@ -127,7 +128,7 @@ export class QuotesService {
             }
           : {}),
       },
-      orderBy: { issueDate: 'desc' },
+      orderBy: [{ issueDate: 'desc' }, { createdAt: 'desc' }],
       include: { account: true, property: true },
     });
   }
@@ -200,8 +201,8 @@ export class QuotesService {
     }
 
     const invoiceNumber = await this.nextInvoiceNumber(businessId);
-    const dueDate = new Date();
-    dueDate.setDate(dueDate.getDate() + 30);
+    const issueDate = toCalendarDate();
+    const dueDate = addCalendarDays(issueDate, 30);
 
     await this.prisma.$transaction(async (tx) => {
       const invoice = await tx.invoice.create({
@@ -211,6 +212,7 @@ export class QuotesService {
           propertyId: quote.propertyId,
           jobId: quote.jobId,
           amountCents: quote.amountCents,
+          issueDate,
           dueDate,
           // Invoice.title is required; the quote's own notes (freeform,
           // optional) usually already describes the work, but fall back to

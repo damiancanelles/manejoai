@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { formatCalendarDate } from '../common/calendar-date';
 
 // Mirrors apps/web/src/lib/invoicePdf.ts (same visual layout) - kept as a
 // separate implementation because it runs in Node (email attachments) rather
@@ -46,7 +47,7 @@ function money(cents: number) {
 }
 
 function formatDate(date: Date) {
-  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  return formatCalendarDate(date);
 }
 
 const PAGE_WIDTH = 612; // US Letter, points

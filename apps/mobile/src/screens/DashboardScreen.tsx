@@ -11,6 +11,7 @@ import RankedList from '../components/RankedList';
 import { money } from '../lib/money';
 import { sumByStatus, sumPending, monthlyIncome, incomeByCustomer, yearsWithInvoices, type StatsInvoice } from '../lib/invoiceStats';
 import { colors, spacing } from '../theme';
+import { calendarDateLocal } from '../lib/dates';
 
 // Mirrors apps/web/src/pages/Dashboard.tsx: same stat tiles, same monthly
 // chart, same "income by customer" ranked list - just laid out for a
@@ -39,8 +40,8 @@ export default function DashboardScreen() {
 
   const yearLabel = year != null ? String(year) : t('dashboard.allTime');
   const scoped = invoices ?? [];
-  const overdueCount = scoped.filter((i) => i.status === 'OVERDUE' && (year == null || new Date(i.issueDate).getFullYear() === year)).length;
-  const sentCount = scoped.filter((i) => i.status === 'SENT' && (year == null || new Date(i.issueDate).getFullYear() === year)).length;
+  const overdueCount = scoped.filter((i) => i.status === 'OVERDUE' && (year == null || calendarDateLocal(i.issueDate).getFullYear() === year)).length;
+  const sentCount = scoped.filter((i) => i.status === 'SENT' && (year == null || calendarDateLocal(i.issueDate).getFullYear() === year)).length;
   const overdueTotal = sumByStatus(scoped, 'OVERDUE', year);
   const paidTotal = sumByStatus(scoped, 'PAID', year);
   const pendingTotal = sumPending(scoped, year);

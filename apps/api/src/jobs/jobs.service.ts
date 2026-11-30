@@ -3,6 +3,7 @@ import { JobStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { searchTerms } from '../common/search';
+import { toCalendarDate } from '../common/calendar-date';
 import { CreateJobDto, UpdateJobDto } from './dto';
 
 @Injectable()
@@ -36,7 +37,7 @@ export class JobsService {
     return this.prisma.job.create({
       data: {
         ...dto,
-        scheduledAt: dto.scheduledAt ? new Date(dto.scheduledAt) : undefined,
+        scheduledAt: dto.scheduledAt ? toCalendarDate(dto.scheduledAt) : undefined,
         createdById,
       },
     });
@@ -124,7 +125,7 @@ export class JobsService {
           dto.scheduledAt !== undefined
             ? dto.scheduledAt === null
               ? null
-              : new Date(dto.scheduledAt)
+              : toCalendarDate(dto.scheduledAt)
             : undefined,
         completedAt: dto.completedAt ? new Date(dto.completedAt) : undefined,
       },

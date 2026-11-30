@@ -20,6 +20,7 @@
     "prisma:studio": "npm run prisma:studio --workspace=@manejoai/api",
     "prisma:deploy": "prisma migrate deploy --schema apps/api/prisma/schema.prisma",
     "seed": "npm run seed --workspace=@manejoai/api",
+    "test": "node --test tests/*.test.mjs",
     "postinstall": "prisma generate --schema apps/api/prisma/schema.prisma",
     "heroku-postbuild": "npm run build:api"
   }

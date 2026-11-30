@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { generateInvoicePdf } from './invoice-pdf';
 import { searchTerms } from '../common/search';
+import { calendarDateKey, calendarDateString, toCalendarDate } from '../common/calendar-date';
 import { CreateInvoiceDto, InvoiceItemInputDto, UpdateInvoiceDto } from './dto';
 
 // Once an invoice is settled, its items (and therefore its amount) are locked.
@@ -116,8 +117,8 @@ export class InvoicesService {
         propertyId: dto.propertyId,
         jobId: dto.jobId,
         amountCents,
-        issueDate: dto.issueDate ? new Date(dto.issueDate) : new Date(),
-        dueDate: new Date(dto.dueDate),
+        issueDate: toCalendarDate(dto.issueDate),
+        dueDate: toCalendarDate(dto.dueDate),
         title: dto.title,
         invoiceNumber,
         status: InvoiceStatus.DRAFT,
@@ -170,7 +171,7 @@ export class InvoicesService {
             }
           : {}),
       },
-      orderBy: { issueDate: 'desc' },
+      orderBy: [{ issueDate: 'desc' }, { createdAt: 'desc' }],
       include: filters.full
         ? { account: true, property: true, job: true, items: true }
         : { account: true, property: true },
@@ -213,7 +214,7 @@ export class InvoicesService {
         invoiceNumber: { notIn: excludeNumbers },
       },
       include: { account: true, property: true },
-      orderBy: { issueDate: 'desc' },
+      orderBy: [{ issueDate: 'desc' }, { createdAt: 'desc' }],
     });
   }
 
@@ -279,7 +280,7 @@ export class InvoicesService {
     return this.prisma.invoice.update({
       where: { id },
       data: {
-        dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
+        dueDate: dto.dueDate ? toCalendarDate(dto.dueDate) : undefined,
         title: dto.title,
         status: dto.status,
         accountId: dto.accountId,
@@ -433,7 +434,7 @@ export class InvoicesService {
       // subtotal, same structure as the payment reminder email.
       const byDueDate = new Map<string, typeof group>();
       for (const inv of group) {
-        const key = inv.dueDate.toISOString().slice(0, 10);
+        const key = calendarDateKey(inv.dueDate);
         const bucket = byDueDate.get(key);
         if (bucket) bucket.push(inv);
         else byDueDate.set(key, [inv]);
@@ -454,7 +455,7 @@ export class InvoicesService {
             .join('');
           return `
         <p style="margin:16px 0 4px;font-family:sans-serif;font-size:14px;font-weight:600;">
-          Due ${invs[0].dueDate.toDateString()}
+          Due ${calendarDateString(invs[0].dueDate)}
         </p>
         <table style="border-collapse:collapse;font-family:sans-serif;font-size:14px;width:100%;max-width:420px;">
           <thead>

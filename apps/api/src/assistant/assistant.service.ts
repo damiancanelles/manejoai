@@ -26,6 +26,7 @@ import { RecordPaymentDto } from '../payments/dto';
 
 import { ActionType, ProposedAction } from './action-types';
 import { ImageMediaType } from './dto';
+import { calendarDateKey } from '../common/calendar-date';
 
 const MODEL = 'claude-sonnet-5';
 // Pro's whole pitch is "more capabilities and resources" over Basic (which
@@ -525,7 +526,7 @@ export class AssistantService {
           title: i.title,
           status: i.status,
           amountCents: i.amountCents,
-          dueDate: i.dueDate,
+          dueDate: calendarDateKey(i.dueDate),
           customer: i.account?.name,
           property: i.property?.name,
         }));
@@ -539,7 +540,7 @@ export class AssistantService {
           title: i.title,
           status: i.status,
           amountCents: i.amountCents,
-          dueDate: i.dueDate,
+          dueDate: calendarDateKey(i.dueDate),
           customer: i.account?.name,
           property: i.property?.name,
         }));
@@ -566,7 +567,7 @@ export class AssistantService {
             title: i.title,
             status: i.status,
             amountCents: i.amountCents,
-            dueDate: i.dueDate,
+            dueDate: calendarDateKey(i.dueDate),
             customer: i.account?.name,
             property: i.property?.name,
           })),
@@ -583,8 +584,8 @@ export class AssistantService {
           title: inv.title,
           status: inv.status,
           amountCents: inv.amountCents,
-          issueDate: inv.issueDate,
-          dueDate: inv.dueDate,
+          issueDate: calendarDateKey(inv.issueDate),
+          dueDate: calendarDateKey(inv.dueDate),
           customer: inv.account ? { id: inv.account.id, name: inv.account.name } : undefined,
           property: inv.property?.name,
           job: inv.job?.title,
@@ -643,7 +644,7 @@ export class AssistantService {
           notes: q.notes,
           status: q.status,
           amountCents: q.amountCents,
-          issueDate: q.issueDate,
+          issueDate: calendarDateKey(q.issueDate),
           customer: q.account ? { id: q.account.id, name: q.account.name } : undefined,
           property: q.property?.name,
           job: q.job?.title,
@@ -663,7 +664,7 @@ export class AssistantService {
         );
         return rows.slice(0, 25).map((p) => ({
           id: p.id,
-          paidAt: p.paidAt,
+          paidAt: calendarDateKey(p.paidAt),
           amountCents: p.amountCents,
           notes: p.notes,
           customer: p.account?.name,
@@ -674,7 +675,7 @@ export class AssistantService {
         const p: any = await this.paymentsService.findOne(input.paymentId, businessId);
         return {
           id: p.id,
-          paidAt: p.paidAt,
+          paidAt: calendarDateKey(p.paidAt),
           amountCents: p.amountCents,
           notes: p.notes,
           customer: p.account ? { id: p.account.id, name: p.account.name } : undefined,
@@ -712,14 +713,14 @@ export class AssistantService {
           invoices: statement.invoices.map((i) => ({
             invoiceNumber: i.invoiceNumber,
             title: i.title,
-            issueDate: i.issueDate,
-            dueDate: i.dueDate,
+            issueDate: calendarDateKey(i.issueDate),
+            dueDate: calendarDateKey(i.dueDate),
             status: i.status,
             amountCents: i.amountCents,
             property: i.propertyName,
           })),
           payments: statement.payments.map((p) => ({
-            paidAt: p.paidAt,
+            paidAt: calendarDateKey(p.paidAt),
             appliedCents: p.appliedCents,
             invoiceNumbers: p.invoiceNumbers,
           })),

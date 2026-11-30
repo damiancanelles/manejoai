@@ -4,6 +4,7 @@ import { api } from '../api/client';
 import { downloadInvoicePdf } from '../lib/invoicePdf';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n';
+import { formatCalendarDate } from '../lib/dates';
 
 interface Reminder {
   id: string;
@@ -280,11 +281,11 @@ export default function InvoiceDetail() {
       <div className="rounded-lg border border-slate-200 bg-white p-4 text-sm shadow-sm">
         <div className="mb-2 flex justify-between">
           <span className="text-slate-500">{t('invoiceDetail.issued')}</span>
-          <span>{new Date(invoice.issueDate).toLocaleDateString(locale)}</span>
+          <span>{formatCalendarDate(invoice.issueDate, locale)}</span>
         </div>
         <div className="mb-2 flex justify-between">
           <span className="text-slate-500">{t('invoiceDetail.due')}</span>
-          <span>{new Date(invoice.dueDate).toLocaleDateString(locale)}</span>
+          <span>{formatCalendarDate(invoice.dueDate, locale)}</span>
         </div>
         {invoice.job && (
           <div className="mb-2 flex justify-between">

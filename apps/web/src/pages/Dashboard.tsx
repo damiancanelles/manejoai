@@ -6,6 +6,7 @@ import RankedTable from '../components/RankedTable';
 import YearSwitcher from '../components/YearSwitcher';
 import { sumByStatus, sumPending, monthlyIncome, incomeByCustomer, yearsWithInvoices, money } from '../lib/invoiceStats';
 import { useI18n } from '../i18n';
+import { calendarDateLocal } from '../lib/dates';
 
 interface Invoice {
   id: string;
@@ -40,7 +41,7 @@ export default function Dashboard() {
   const years = yearsWithInvoices(invoices);
   const yearLabel = year != null ? `${year}` : t('dashboard.allTime');
 
-  const scoped = invoices.filter((i) => year == null || new Date(i.issueDate).getFullYear() === year);
+  const scoped = invoices.filter((i) => year == null || calendarDateLocal(i.issueDate).getFullYear() === year);
   const overdue = scoped.filter((i) => i.status === 'OVERDUE');
   const sent = scoped.filter((i) => i.status === 'SENT');
   const overdueTotal = sumByStatus(invoices, 'OVERDUE', year);

@@ -10,6 +10,7 @@ import DetailField, { DetailCard } from '../../components/DetailField';
 import { statusTone } from '../../lib/statusTone';
 import { colors, spacing } from '../../theme';
 import type { JobsStackParamList } from '../../navigation/types';
+import { formatCalendarDate } from '../../lib/dates';
 
 interface Photo {
   id: string;
@@ -98,7 +99,7 @@ export default function JobDetailScreen() {
         <DetailField label={t('jobDetail.customer')} value={data.account.name} />
         {data.property && <DetailField label={t('accountDetail.properties')} value={data.property.name} />}
         {data.scheduledAt && (
-          <DetailField label={t('jobDetail.scheduledFor')} value={new Date(data.scheduledAt).toLocaleDateString(locale)} />
+          <DetailField label={t('jobDetail.scheduledFor')} value={formatCalendarDate(data.scheduledAt, locale)} />
         )}
       </DetailCard>
 

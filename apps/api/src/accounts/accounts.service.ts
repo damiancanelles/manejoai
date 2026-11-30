@@ -40,9 +40,9 @@ export class AccountsService {
         properties: true,
         contacts: { include: { property: true } },
         jobs: { orderBy: { createdAt: 'desc' }, include: { photos: true } },
-        quotes: { orderBy: { issueDate: 'desc' } },
-        invoices: { orderBy: { issueDate: 'desc' } },
-        payments: { orderBy: { paidAt: 'desc' }, include: { invoices: true } },
+        quotes: { orderBy: [{ issueDate: 'desc' }, { createdAt: 'desc' }] },
+        invoices: { orderBy: [{ issueDate: 'desc' }, { createdAt: 'desc' }] },
+        payments: { orderBy: [{ paidAt: 'desc' }, { createdAt: 'desc' }], include: { invoices: true } },
       },
     });
     // Same "not found" whether the id doesn't exist or belongs to another

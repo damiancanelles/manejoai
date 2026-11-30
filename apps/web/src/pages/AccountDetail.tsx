@@ -16,6 +16,7 @@ import {
   yearsWithInvoices,
   money,
 } from '../lib/invoiceStats';
+import { formatCalendarDate } from '../lib/dates';
 
 interface Property {
   id: string;
@@ -359,7 +360,7 @@ export default function AccountDetail() {
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-white px-3 py-2 shadow-sm">
               <span>
                 <span className="font-medium">
-                  {t('accountDetail.paymentOn', { amount: money(p.amountCents), date: new Date(p.paidAt).toLocaleDateString(locale) })}
+                  {t('accountDetail.paymentOn', { amount: money(p.amountCents), date: formatCalendarDate(p.paidAt, locale) })}
                 </span>{' '}
                 —{' '}
                 {p.invoices.map((i, idx) => (

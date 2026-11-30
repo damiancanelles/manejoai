@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n';
 import Pagination from '../components/Pagination';
 import { PAGE_SIZE, paginate } from '../lib/paginate';
+import { formatCalendarDate } from '../lib/dates';
 
 interface Account {
   id: string;
@@ -465,8 +466,8 @@ function InvoicesReport({ accounts }: { accounts: Account[] }) {
                 <td className="px-4 py-2">{inv.account.name}</td>
                 <td className="px-4 py-2">{money(inv.amountCents)}</td>
                 <td className="px-4 py-2">{t(`status.${inv.status}`)}</td>
-                <td className="px-4 py-2">{new Date(inv.issueDate).toLocaleDateString(locale)}</td>
-                <td className="px-4 py-2">{new Date(inv.dueDate).toLocaleDateString(locale)}</td>
+                <td className="px-4 py-2">{formatCalendarDate(inv.issueDate, locale)}</td>
+                <td className="px-4 py-2">{formatCalendarDate(inv.dueDate, locale)}</td>
               </tr>
             ))}
             {!loading && invoices.length === 0 && (
